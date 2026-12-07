@@ -1,0 +1,13 @@
+{
+  "name": "wrapped",
+  "description": "Dein Jahr mit Claude als animierte 9:16-Story im Stil von Spotify Wrapped: Gespräche, Tage, Uhrzeit, Top-Themen, längstes Gespräch und dein Claude-Typ. Dazu eine Karte für die Instagram-Story.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Christopher Thanisch",
+    "url": "https://thanisch.co"
+  },
+  "homepage": "https://thanisch.co/wissen/guides/claude-wrapped-skill",
+  "repository": "https://github.com/Ultra-Smashed/claude-wrapped-skill",
+  "license": "MIT",
+  "keywords": ["claude-wrapped", "wrapped", "jahresrueckblick", "year-in-review", "statistik", "story", "deutsch", "claude-skills"]
+}

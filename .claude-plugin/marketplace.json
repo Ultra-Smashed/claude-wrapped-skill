@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "wrapped",
+  "description": "Dein Jahr mit Claude als Story im Stil von Spotify Wrapped.",
+  "owner": {
+    "name": "Christopher Thanisch",
+    "url": "https://thanisch.co"
+  },
+  "plugins": [
+    {
+      "name": "wrapped",
+      "description": "Dein Jahr mit Claude als animierte 9:16-Story im Stil von Spotify Wrapped, mit Karte für die Instagram-Story.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

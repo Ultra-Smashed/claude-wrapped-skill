@@ -73,6 +73,12 @@ THANKS_RE = re.compile(r"\b(danke|dankeschön|dankesehr|vielen dank|thx|thanks|t
 PLEASE_RE = re.compile(r"\b(bitte|please|pls|plz)\b", re.I)
 
 
+EMOJI_ANY = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+GREET_RE = re.compile(r"^\s*(hallo|hi|hey|moin|servus|huhu|hello|guten (morgen|tag|abend)|liebe[rs]? claude|hallöchen)\b", re.I)
+SIGNOFF_RE = re.compile(r"(liebe grüße|viele grüße|beste grüße|mit freundlichen grüßen|mfg|\blg\b|gruß|cheers|best regards)", re.I)
+SLANG_RE = re.compile(r"\b(lol|haha+|hihi|xd|digga|krass|nice|cringe|bro|alter|geil|mega|lit|omg|wtf)\b", re.I)
+
+
 def words(t: str) -> int:
     return len(WORD_RE.findall(t or ""))
 
@@ -306,6 +312,9 @@ def analyze(args):
     year_convs = []
     projects = collections.Counter()
     sources = collections.Counter()
+    style = collections.Counter()
+    emojis = collections.Counter()
+    style_pool = []
 
     for c in convs:
         ms = [m for m in c["msgs"] if m["ts"].astimezone(tz).date().year == year]
@@ -332,6 +341,24 @@ def analyze(args):
                 o = opener(m["text"])
                 if o:
                     openers[o] += 1
+                t = m["text"].strip()
+                style["n"] += 1
+                es = EMOJI_ANY.findall(t)
+                if es:
+                    style["with_emoji"] += 1
+                    emojis.update(es)
+                style["exclaim"] += t.count("!")
+                style["dots"] += t.count("...") + t.count("…")
+                if t[:1].islower():
+                    style["lower_start"] += 1
+                if GREET_RE.search(t):
+                    style["greeting"] += 1
+                if SIGNOFF_RE.search(t[-80:]):
+                    style["signoff"] += 1
+                style["slang"] += len(SLANG_RE.findall(t))
+                style["caps_words"] += len(re.findall(r"\b[A-ZÄÖÜ]{4,}\b", t))
+                if 3 <= words(t) <= 60 and "```" not in t:
+                    style_pool.append((c["id"], clean_line(t, 180)))
                 if first is None or m["ts"] < first["ts"]:
                     first = {"ts": m["ts"], "text": m["text"], "conv": c["title"]}
             else:
@@ -445,12 +472,38 @@ def analyze(args):
         lines.append(f"{i} | {x['date']} | {x['prompts']} | {x['title']}{extra} — {clean_line(x['first'], 140)}")
     (work / "stichprobe.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    # Stil-Signale für das Chat-Alter (nur Schreibstil, keine Inhalte auswerten)
+    n = max(1, style["n"])
+    rnd2 = random.Random(year + 1)
+    seen_c, snippets = set(), []
+    for cid, txt in rnd2.sample(style_pool, len(style_pool)):
+        if cid in seen_c:
+            continue
+        seen_c.add(cid)
+        snippets.append(txt)
+        if len(snippets) >= 60:
+            break
+    st = [f"# Schreibstil {year} ({style['n']} Nachrichten von dir)", "",
+          f"- Nachrichten mit Emoji: {100*style['with_emoji']/n:.1f} %" + (f" (am häufigsten: {' '.join(e for e, _ in emojis.most_common(6))})" if emojis else ""),
+          f"- Ausrufezeichen pro Nachricht: {style['exclaim']/n:.2f}",
+          f"- Auslassungspunkte pro Nachricht: {style['dots']/n:.2f}",
+          f"- Beginnt klein geschrieben: {100*style['lower_start']/n:.1f} %",
+          f"- Mit Begrüßung (Hallo, Hi, Moin …): {100*style['greeting']/n:.1f} %",
+          f"- Mit Grußformel am Ende (LG, Viele Grüße, MfG …): {100*style['signoff']/n:.1f} %",
+          f"- Umgangssprache (lol, haha, krass, digga …) pro 100 Nachrichten: {100*style['slang']/n:.1f}",
+          f"- Wörter in GROSSBUCHSTABEN pro 100 Nachrichten: {100*style['caps_words']/n:.1f}",
+          f"- Danke: {tot['thanks']} · Bitte: {tot['please']} · Fragezeichen: {tot['questions']}",
+          f"- Ø Wörter pro Nachricht: {tot['words_user']/n:.1f}",
+          "", "## Kurze Nachrichten (Stichprobe, je Gespräch höchstens eine)", ""]
+    st += [f"- {s}" for s in snippets]
+    (work / "stil.md").write_text("\n".join(st) + "\n", encoding="utf-8")
+
     t = stats["totals"]
     print(f"Jahr {year} ({'bis ' + period_end.strftime('%d.%m.') if stats['period']['partial'] else 'komplett'}), Quellen: {dict(sources)}")
     print(f"Gespräche {t['conversations']} · Prompts {t['prompts']} · Antworten {t['replies']} · aktive Tage {t['active_days']}")
     print(f"Längste Serie {streak['len'] if streak else 0} Tage · Peak {stats['peak']['hour']} Uhr · Typ: {typ['name']}")
     print(f"Längstes Gespräch: {longest['title']!r} ({longest['messages']} Nachrichten)")
-    print(f"Geschrieben: {work/'stats.json'}, {work/'index.jsonl'}, {work/'stichprobe.md'} ({len(sample)} Einträge)")
+    print(f"Geschrieben: {work/'stats.json'}, {work/'index.jsonl'}, {work/'stichprobe.md'} ({len(sample)} Einträge), {work/'stil.md'}")
 
 # --------------------------------------------------------------------------- Themen zählen
 
@@ -563,7 +616,8 @@ def render_card(data: dict, out: Path):
         (fmt_int(tt["conversations"]), "Gespräche"),
         (fmt_int(tt["active_days"]), "aktive Tage"),
         (f"{peak['hour']:02d}:00", "deine Stunde"),
-        (f"{data['streak']['len'] if data.get('streak') else 0} Tage", "längste Serie"),
+        (f"{data['chat_age']['age']} Jahre", "Chat-Alter") if data.get("chat_age")
+        else (f"{data['streak']['len'] if data.get('streak') else 0} Tage", "längste Serie"),
     ]
     y0 = max(y + 70, 880)
     cw = (W - 160 - 40) // 2
@@ -634,6 +688,11 @@ def build(args):
     data["titles"] = [clean_line(t, 60) for t in titles][:48]
     data["name"] = ins.get("name") or ""
     data["lines"] = ins.get("lines") or {}
+    ca = ins.get("chat_age") or {}
+    data["chat_age"] = ({"age": int(ca["age"]), "reasons": [clean_line(r, 90) for r in (ca.get("reasons") or [])][:2]}
+                        if ca.get("age") else None)
+    data["roast"] = [clean_line(r, 110) for r in (ins.get("roast") or [])][:3]
+    data["forecast"] = [clean_line(r, 90) for r in (ins.get("forecast") or [])][:3]
     data["opener"] = None if "opener" in hide else data.get("opener")
 
     year = data["year"]

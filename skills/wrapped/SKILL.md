@@ -5,7 +5,7 @@ description: "Claude Wrapped: dein Jahr mit Claude als animierte 9:16-Story im S
 
 # Claude Wrapped
 
-Macht aus dem eigenen Claude-Verlauf eine Story zum Durchtippen (12 Folien, 9:16, Animationen) und eine Karte als PNG für die Instagram-Story. Alles Zählbare rechnet `scripts/wrapped.py` exakt aus. Du (Claude) übernimmst nur, was Urteil braucht: Themen, Auswahl der Titel, kurze Sprüche, Datenschutz-Check.
+Macht aus dem eigenen Claude-Verlauf eine Story zum Durchtippen (13 Folien, 9:16, Animationen) und eine Karte als PNG für die Instagram-Story. Alles Zählbare rechnet `scripts/wrapped.py` exakt aus. Du (Claude) übernimmst, was Urteil braucht: Themen, Auswahl der Titel, Chat-Alter, Roast, Prognose, kurze Sprüche und den Datenschutz-Check.
 
 ## Ablauf
 
@@ -30,11 +30,11 @@ python3 <skill>/scripts/wrapped.py analyze <export.zip> [--claude-code] --year <
 - `<skill>` ist der Ordner dieser SKILL.md.
 - Jahr: das aktuelle, außer die Person nennt ein anderes.
 - Zeitzone: die der Person, wenn bekannt, sonst `Europe/Berlin`.
-- Ergebnis: `wrapped-work/stats.json` (alle Zahlen, inklusive Claude-Typ), `index.jsonl` (ein Eintrag pro Gespräch) und `stichprobe.md` (bis zu 400 Gespräche: Titel und Anfang des ersten Prompts).
+- Ergebnis: `wrapped-work/stats.json` (alle Zahlen, inklusive Claude-Typ), `index.jsonl` (ein Eintrag pro Gespräch), `stichprobe.md` (bis zu 400 Gespräche: Titel und Anfang des ersten Prompts) und `stil.md` (Schreibstil-Signale und bis zu 60 kurze Nachrichten, für das Chat-Alter).
 
 Prüf in der Ausgabe den Zeitraum: Beginnt er deutlich nach dem 1. Januar und heißt die Datei `…-000.zip`, fehlen vermutlich weitere Teile des Exports. Bau trotzdem und sag in einem Satz dazu, dass die Story mit allen Teilen vollständig wird.
 
-Lies `stichprobe.md` vollständig und `stats.json` (ohne die langen Arrays `daily`, `hours`, `months`, `weekdays`).
+Lies `stichprobe.md` und `stil.md` vollständig und `stats.json` (ohne die langen Arrays `daily`, `hours`, `months`, `weekdays`).
 
 ### 3. insights.json schreiben
 
@@ -52,9 +52,12 @@ Schreib `wrapped-work/insights.json`. Alle Felder sind optional, aber `topics` m
   "first_prompt_text": null,
   "longest_title": null,
   "hide": [],
+  "chat_age": {"age": 48, "reasons": ["Kein einziges „Hallo“ und fast keine Emojis, dafür 98-mal „bitte“.", "Du antwortest in nummerierten Listen."]},
+  "roast": ["146-mal hast du mit „Kannst du“ angefangen. Ja, ich kann.", "…", "…"],
+  "forecast": ["ein Reel über dein Claude Wrapped 2027 drehen.", "…", "…"],
   "lines": {
     "gespraeche": "…", "woerter": "…", "tage": "…", "monat": "…", "uhrzeit": "…",
-    "themen": "…", "marathon": "…", "erster": "…", "sprache": "…", "projekte": "…"
+    "themen": "…", "marathon": "…", "roast": "…", "sprache": "…", "projekte": "…"
   }
 }
 ```
@@ -64,6 +67,9 @@ Schreib `wrapped-work/insights.json`. Alle Felder sind optional, aber `topics` m
 - **titles:** 30–40 echte Chat-Titel aus der Stichprobe für das Laufband auf Folie 2. Bunt gemischt und gern lustig, aber nur harmlose (siehe Datenschutz).
 - **type_reason:** ein Satz, warum der Typ passt, mit einer echten Zahl aus `stats.json`. Den Typ selbst legt das Script fest; ändere ihn nicht.
 - **lines:** kurze Sprüche wie bei Spotify, je höchstens 55 Zeichen, nur für 3–5 Folien, wo dir wirklich etwas Gutes einfällt. Warm und witzig, nie wertend („Du solltest weniger …“ ist tabu), nichts zu Gesundheit, Schlaf oder Gewicht.
+- **chat_age:** das gefühlte Alter laut Schreibstil, eine ganze Zahl zwischen 14 und 90, mit zwei kurzen Indizien (je höchstens 90 Zeichen). Nur aus dem Stil in `stil.md` ableiten: Begrüßungen, Grußformeln, Emojis, Satzzeichen, Umgangssprache, Listen, Höflichkeit. Nie aus Inhalten (Geburtstag, Beruf, Kinder, Gesundheit), auch wenn sie in Chats stehen. Ruhig überzeichnen, das ist ein Spaß: förmlich und ohne Emojis wirkt älter, viel Slang und Emojis jünger. Die Indizien dürfen kurze Stil-Zitate enthalten, aber keine Inhalte.
+- **roast:** genau drei liebevolle Einzeiler (je höchstens 110 Zeichen), jeder mit einer echten Zahl oder Gewohnheit aus `stats.json` oder `stil.md` (Satzanfang, Danke-Zähler, Uhrzeit, Top-Thema, Marathon). Selbstironisch, wie ein Freund, der dich gut kennt. Tabu: Körper, Gesundheit, Psyche, Geld, Beziehungen, Familie, Dritte, Arbeitsleistung.
+- **forecast:** drei augenzwinkernde Vorhersagen fürs nächste Jahr, die den Satz „Nächstes Jahr wirst du …“ fortsetzen (klein anfangen, mit Punkt, je höchstens 90 Zeichen). Aus Top-Themen und Gewohnheiten abgeleitet, positiv, nichts Heikles.
 - **first_prompt_text / longest_title:** nur setzen, wenn das Original heikel ist. Dann eine neutrale Umschreibung („Eine Frage zu deiner Website“) oder `hide` nutzen.
 - **hide:** mögliche Werte `"first_prompt"`, `"longest_title"`, `"opener"`.
 
@@ -82,16 +88,16 @@ Ausgabeordner:
 
 ### 5. Übergeben
 
-Kurz und mit Vorfreude, ohne die Story vorwegzunehmen: ein Satz, was drin ist, dann der Hinweis zur Bedienung. **Den Claude-Typ nicht verraten**, der ist die Pointe der Story.
+Kurz und mit Vorfreude, ohne die Story vorwegzunehmen: ein Satz, was drin ist, dann der Hinweis zur Bedienung. **Claude-Typ, Chat-Alter und Roast nicht verraten**, das sind die Pointen der Story.
 
-> Dein Claude Wrapped 2026 ist fertig: 12 Folien, die du durchtippen kannst. Rechts tippen = weiter, links = zurück, gedrückt halten = Pause. Die Karte für deine Instagram-Story liegt als PNG daneben.
+> Dein Claude Wrapped 2026 ist fertig: 13 Folien, die du durchtippen kannst. Rechts tippen = weiter, links = zurück, gedrückt halten = Pause. Die Karte für deine Instagram-Story liegt als PNG daneben.
 
 Danach anbieten: Themen anpassen, Sprüche ändern, ein anderes Jahr.
 
 ## Datenschutz (immer)
 
 1. **Nichts verlässt die Umgebung.** Das Script rechnet lokal, lädt nichts hoch und ruft keine Website auf. Schick keine Inhalte aus dem Export an Tools, Konnektoren oder die Websuche.
-2. **Keine heiklen Inhalte in Story oder Karte.** Titel, Sprüche, erster Prompt und Marathon-Titel dürfen nichts zeigen zu Gesundheit, Psyche, Sex, Finanzen/Schulden, Recht/Konflikten, Beziehungskrisen oder Dritten mit Namen. Im Zweifel weglassen oder neutral umschreiben. Themen-Namen ebenso neutral halten (lieber „Gesundheit“ als die Diagnose).
+2. **Keine heiklen Inhalte in Story oder Karte.** Das gilt auch für Chat-Alter, Roast und Prognose. Titel, Sprüche, erster Prompt und Marathon-Titel dürfen nichts zeigen zu Gesundheit, Psyche, Sex, Finanzen/Schulden, Recht/Konflikten, Beziehungskrisen oder Dritten mit Namen. Im Zweifel weglassen oder neutral umschreiben. Themen-Namen ebenso neutral halten (lieber „Gesundheit“ als die Diagnose).
 3. **Die Karte (PNG) zeigt nie Chat-Inhalte,** nur Typ, Kennzahlen und Themen-Namen. Das ist im Script so gebaut.
 4. **Nicht nacherzählen.** Im Chat keine Gesprächsinhalte zitieren außer dem, was in der Story steht.
 
@@ -109,5 +115,7 @@ Danach anbieten: Themen anpassen, Sprüche ändern, ein anderes Jahr.
 | `scripts/wrapped.py` | `analyze` (Export und Claude Code lesen, zählen, Typ, Stichprobe) und `build` (Themen zählen, Story und Karte bauen). Nur Standardbibliothek, Pillow optional. |
 | `assets/story.html` | Vorlage der Story. Schriften (Instrument Serif, Instrument Sans, IBM Plex Mono, OFL) bettet `build` ein, die Datei funktioniert offline. |
 | `assets/fonts/` | Schriften und ihre Lizenzen. |
+
+Folien: Intro, Gespräche, Chat-Alter (ohne `chat_age`: Wörter), Tage, Monat, Uhrzeit, Top-Themen, Marathon, Roast (ohne `roast`: erster Prompt), Sprache, Claude-Typ, Prognose (nur mit `forecast`), Zusammenfassung. Bei Claude-Code-Verlauf kommt eine Projekte-Folie dazu.
 
 Die sechs Claude-Typen (aus Hauptuhrzeit und Länge der Gespräche): Nachtschicht-Architekt 🌙, Mitternachts-Funke ⚡, Morgen-Stratege 🌅, Frühstarter ☕, Tiefentaucher 🤿, Schnellschalter 🏓.

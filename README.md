@@ -1,19 +1,20 @@
 # Claude Wrapped
 
-Dein Jahr mit Claude als Story wie bei Spotify Wrapped: 12 animierte Folien im Hochformat zum Durchtippen und am Ende eine Karte für deine Instagram-Story. Kostenlos, MIT-Lizenz.
+Dein Jahr mit Claude als Story wie bei Spotify Wrapped: 13 animierte Folien im Hochformat zum Durchtippen und am Ende eine Karte für deine Instagram-Story. Kostenlos, MIT-Lizenz.
 
 | Folie | Was du siehst |
 | --- | --- |
-| **Gespräche** | Wie viele Gespräche, Nachrichten und Dateien, mit deinen echten Chat-Titeln im Laufband |
-| **Wörter** | Wie viel du geschrieben hast (in Buchseiten) und wie viel Claude zurückgeschrieben hat |
+| **Gespräche** | Wie viele Gespräche, Nachrichten und Wörter, mit deinen echten Chat-Titeln im Laufband |
+| **Chat-Alter** | Wie alt du laut deinem Schreibstil wirkst, mit zwei Indizien |
 | **Tage** | Kalender mit jedem Tag, an dem du Claude genutzt hast, und deine längste Serie |
 | **Monat** | Dein stärkster Monat und dein Rekordtag |
 | **Uhrzeit** | Deine Stunde auf einer 24-Stunden-Uhr und dein Lieblingstag |
 | **Top-Themen** | Worüber ihr am meisten geredet habt, mit Anteilen |
 | **Marathon** | Dein längstes Gespräch |
-| **Wie alles begann** | Dein erster Prompt des Jahres |
+| **Claude roastet dich** | Drei liebevolle Sprüche über deine Gewohnheiten |
 | **Sprache** | Wie oft du Danke und Bitte gesagt hast, und dein Lieblings-Satzanfang |
 | **Dein Claude-Typ** | Einer von sechs Typen, vom Nachtschicht-Architekten bis zum Schnellschalter |
+| **Prognose** | Drei Vorhersagen für dein nächstes Jahr mit Claude |
 | **Zusammenfassung** | Alles auf einen Blick, plus Karte zum Speichern |
 
 Nutzt du Claude Code, kommt eine Folie mit deinen Projekten dazu.
